@@ -11,5 +11,5 @@ except Exception:
 
 
 # Models
-PRIMARY_MODEL = "openai/oss-120b"
-FALLBACK_MODEL = "llama3-8b-8192"
+PRIMARY_MODEL = "openai/gpt-oss-120b"
+FALLBACK_MODEL = "openai/gpt-oss-20b"
