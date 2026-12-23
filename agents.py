@@ -1,30 +1,43 @@
 from llm import call_llm
-from utils import safe_json_parse
 from models import Asset, Review, FinalSummary
 
 
 async def marketing_coordinator(state):
     prompt = f"""
-    Extract JSON:
+    Extract the title, description, claims and target audience from this marketing content.
+    Copy each claim as it is written. Use null if no target audience is stated.
+
+    Content:
     {state['raw_input']}
     """
-    res = await call_llm(prompt)
-    return {"asset": Asset(**safe_json_parse(res))}
+    return {"asset": await call_llm(prompt, Asset)}
+
+
+async def _review(state, role, focus):
+    prompt = f"""
+    You are the {role} reviewer for marketing content. Check {focus}.
+    Decide "Approved" or "Changes Required". List the changes that must be made before
+    approval, and separately any optional recommendations.
+
+    Asset:
+    {state['asset'].model_dump_json()}
+    """
+    return await call_llm(prompt, Review)
 
 
 async def marketing_review(state):
-    res = await call_llm(f"Marketing review:\n{state['asset'].json()}")
-    return {"marketing": Review(**safe_json_parse(res))}
+    focus = "that the message is clear, persuasive and suited to its audience"
+    return {"marketing": await _review(state, "marketing", focus)}
 
 
 async def brand_review(state):
-    res = await call_llm(f"Brand review:\n{state['asset'].json()}")
-    return {"brand": Review(**safe_json_parse(res))}
+    focus = "that the tone is professional, consistent and credible"
+    return {"brand": await _review(state, "brand", focus)}
 
 
 async def compliance_review(state):
-    res = await call_llm(f"Compliance review:\n{state['asset'].json()}")
-    return {"compliance": Review(**safe_json_parse(res))}
+    focus = "for unsupported claims, guarantees and missing disclaimers"
+    return {"compliance": await _review(state, "compliance", focus)}
 
 
 async def summary(state):

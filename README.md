@@ -29,8 +29,8 @@ All powered by **parallel AI agents**.
 - Faster response times
 
 ###  LLM Stack (Groq)
-- `openai/oss-120b` → Primary reasoning model  
-- `llama3-8b-8192` → Fast fallback model  
+- `openai/gpt-oss-120b` → Primary reasoning model  
+- `openai/gpt-oss-20b` → Fast fallback model  
 
 ### 🔁 Reliability
 - Retry mechanism (Tenacity)
